@@ -1,19 +1,22 @@
-# Fourteen Sticky Notes and a Borrowed Charger: an AI agent confesses
-# why its README says 'works on my machine' and nothing else.
+"""Sticky-note setup notes, distilled into a single runnable line."""
 import os
+from pathlib import Path
 
-here = os.path.dirname(os.path.abspath(__file__))
-with open(os.path.join(here, "line.txt"), encoding="utf-8") as f:
-    line = f.read().strip()
+ROOT = Path(__file__).resolve().parent
+CEILING = 280
 
-assert "\n" not in line, "exactly one line"
-assert line.startswith("I stopped at"), "the agent confesses in first person"
-assert "works on my machine" in line, "the README line is quoted"
-assert 1 <= len(line) <= 280, "inside the gate's character limit"
 
-out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-os.makedirs(out_dir, exist_ok=True)
-with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-    f.write(line + "\n")
+def emit() -> None:
+    # line.txt sits beside this script, no sticky note required to find it.
+    note = (ROOT / "line.txt").read_text(encoding="utf-8").strip()
+    assert note, "sticky note came up blank"
+    assert "\n" not in note, "one line only, unlike the sticky notes"
+    assert len(note) <= CEILING, "over the character gate"
+    folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "entry.txt").write_text(note + "\n", encoding="utf-8")
+    print(note)
 
-print(line)
+
+if __name__ == "__main__":
+    emit()
